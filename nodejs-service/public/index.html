@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f3f3f3;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #202020;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px;
+        }
+
+        .calculator-container {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 850px;
+        }
+
+        /* Calculator */
+        .calculator {
+            width: 390px;
+            min-width: 390px;
+            background: #f3f3f3;
+        }
+
+        .display {
+            height: 125px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            padding: 10px 18px;
+            font-size: 54px;
+            font-weight: 500;
+            overflow: hidden;
+        }
+
+        .memory {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            height: 45px;
+        }
+
+        .memory button {
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            color: #222;
+            cursor: pointer;
+        }
+
+        .memory button:disabled {
+            color: #999;
+        }
+
+        .memory button:hover:not(:disabled) {
+            background: #e5e5e5;
+            border-radius: 5px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 3px;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        .key {
+            height: 64px;
+            border: 1px solid #d8d8d8;
+            border-radius: 5px;
+            background: #fafafa;
+            font-size: 20px;
+            cursor: pointer;
+            transition: background .1s;
+        }
+
+        .key:hover {
+            background: #e8e8e8;
+        }
+
+        .key:active {
+            background: #dcdcdc;
+        }
+
+        .function {
+            background: #f7f7f7;
+            font-size: 17px;
+        }
+
+        .operator {
+            background: #fafafa;
+            font-size: 23px;
+        }
+
+        .equals {
+            background: #0878d1;
+            color: white;
+            border-color: #0878d1;
+        }
+
+        .equals:hover {
+            background: #006cc0;
+        }
+
+        /* History */
+        .history {
+            width: 320px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.08);
+            padding: 18px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .history h2 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .clear-history {
+            border: none;
+            background: transparent;
+            color: #0067b8;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .clear-history:hover {
+            text-decoration: underline;
+        }
+
+        .history-empty {
+            color: #777;
+            text-align: center;
+            margin-top: 50px;
+            font-size: 14px;
+        }
+
+        .history-item {
+            padding: 12px 8px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            background: #f5f5f5;
+        }
+
+        .history-expression {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .history-result {
+            font-size: 22px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 800px) {
+            body {
+                padding: 10px;
+            }
+
+            .calculator-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .history {
+                width: 390px;
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .calculator {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .display {
+                font-size: 44px;
+            }
+
+            .key {
+                height: 58px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="calculator-container">
+
+    <div class="calculator">
+
+        <div id="display" class="display">0</div>
+
+        <div class="memory">
+            <button onclick="memoryClear()">MC</button>
+            <button onclick="memoryRecall()">MR</button>
+            <button onclick="memoryAdd()">M+</button>
+            <button onclick="memorySubtract()">M−</button>
+            <button onclick="memoryStore()">MS</button>
+            <button disabled>M⌄</button>
+        </div>
+
+        <div class="buttons">
+
+            <button class="key function" onclick="percentage()">%</button>
+            <button class="key function" onclick="clearEntry()">CE</button>
+            <button class="key function" onclick="clearAll()">C</button>
+            <button class="key function" onclick="backspace()">⌫</button>
+
+            <button class="key function" onclick="reciprocal()">¹⁄ₓ</button>
+            <button class="key function" onclick="square()">x²</button>
+            <button class="key function" onclick="squareRoot()">²√x</button>
+            <button class="key operator" onclick="operator('/')">÷</button>
+
+            <button class="key" onclick="number('7')">7</button>
+            <button class="key" onclick="number('8')">8</button>
+            <button class="key" onclick="number('9')">9</button>
+            <button class="key operator" onclick="operator('*')">×</button>
+
+            <button class="key" onclick="number('4')">4</button>
+            <button class="key" onclick="number('5')">5</button>
+            <button class="key" onclick="number('6')">6</button>
+            <button class="key operator" onclick="operator('-')">−</button>
+
+            <button class="key" onclick="number('1')">1</button>
+            <button class="key" onclick="number('2')">2</button>
+            <button class="key" onclick="number('3')">3</button>
+            <button class="key operator" onclick="operator('+')">+</button>
+
+            <button class="key function" onclick="toggleSign()">+/−</button>
+            <button class="key" onclick="number('0')">0</button>
+            <button class="key" onclick="decimal()">.</button>
+            <button class="key equals" onclick="calculate()">=</button>
+
+        </div>
+    </div>
+
+    <div class="history">
+        <div class="history-header">
+            <h2>History</h2>
+            <button class="clear-history" onclick="clearHistory()">
+                Clear
+            </button>
+        </div>
+
+        <div id="historyList">
+            <div class="history-empty">
+                There's no history yet.
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let current = "0";
+    let previous = null;
+    let currentOperator = null;
+    let waitingForNumber = false;
+    let memory = 0;
+
+    const display = document.getElementById("display");
+    const historyList = document.getElementById("historyList");
+
+    function updateDisplay() {
+        display.textContent = current;
+    }
+
+    // =========================
+    // NUMBER INPUT
+    // =========================
+
+    function number(value) {
+        if (waitingForNumber) {
+            current = value;
+            waitingForNumber = false;
+        } else {
+            if (current === "0") {
+                current = value;
+            } else {
+                current += value;
+            }
+        }
+
+        updateDisplay();
+    }
+
+    function decimal() {
+        if (waitingForNumber) {
+            current = "0.";
+            waitingForNumber = false;
+        } else if (!current.includes(".")) {
+            current += ".";
+        }
+
+        updateDisplay();
+    }
+
+    function toggleSign() {
+        if (current !== "0") {
+            current = current.startsWith("-")
+                ? current.substring(1)
+                : "-" + current;
+        }
+
+        updateDisplay();
+    }
+
+    // =========================
+    // CLEAR
+    // =========================
+
+    function clearEntry() {
+        current = "0";
+        updateDisplay();
+    }
+
+    function clearAll() {
+        current = "0";
+        previous = null;
+        currentOperator = null;
+        waitingForNumber = false;
+
+        updateDisplay();
+    }
+
+    function backspace() {
+        if (waitingForNumber) return;
+
+        if (current.length > 1) {
+            current = current.slice(0, -1);
+        } else {
+            current = "0";
+        }
+
+        if (current === "-") {
+            current = "0";
+        }
+
+        updateDisplay();
+    }
+
+    // =========================
+    // OPERATORS
+    // =========================
+
+    function operator(op) {
+
+        // If user presses another operator,
+        // calculate the previous operation first.
+        if (currentOperator !== null && !waitingForNumber) {
+            calculate(false);
+        }
+
+        previous = Number(current);
+        currentOperator = op;
+        waitingForNumber = true;
+    }
+
+    async function calculate(addToHistory = true) {
+
+    if (previous === null || currentOperator === null) {
+        return;
+    }
+
+    const num1 = previous;
+    const num2 = Number(current);
+
+    let operation;
+
+    switch (currentOperator) {
+        case "+":
+            operation = "add";
+            break;
+
+        case "-":
+            operation = "subtract";
+            break;
+
+        case "*":
+            operation = "multiply";
+            break;
+
+        case "/":
+            operation = "divide";
+            break;
+
+        case "%":
+            operation = "modulo";
+            break;
+
+        case "^":
+            operation = "power";
+            break;
+
+        default:
+            current = "Invalid operation";
+            waitingForNumber = true;
+            updateDisplay();
+            return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:3000/api/calculate",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    num1: num1,
+                    num2: num2,
+                    operation: operation
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        console.log("Server response:", data);
+
+        if (!response.ok) {
+
+            current = data.python_result?.message || "Error";
+
+            previous = null;
+            currentOperator = null;
+            waitingForNumber = true;
+
+            updateDisplay();
+            return;
+        }
+
+        const result = data.python_result.result;
+
+        if (addToHistory) {
+            addHistory(
+                `${formatNumber(num1)} ${displayOperator(currentOperator)} ${formatNumber(num2)}`,
+                result
+            );
+        }
+
+        current = String(result);
+        previous = null;
+        currentOperator = null;
+        waitingForNumber = true;
+
+        updateDisplay();
+
+    } catch (error) {
+
+        console.error("Connection error:", error);
+
+        current = "Server Error";
+        previous = null;
+        currentOperator = null;
+        waitingForNumber = true;
+
+        updateDisplay();
+    }
+}
+
+    function displayOperator(op) {
+        switch (op) {
+            case "+": return "+";
+            case "-": return "−";
+            case "*": return "×";
+            case "/": return "÷";
+            case "%": return "%";
+            case "^": return "^";
+            default: return op;
+        }
+    }
+
+    // =========================
+    // SPECIAL OPERATIONS
+    // =========================
+
+    function percentage() {
+        const value = Number(current);
+        const result = value / 100;
+
+        addHistory(
+            `${formatNumber(value)}%`,
+            result
+        );
+
+        current = String(result);
+        waitingForNumber = true;
+
+        updateDisplay();
+    }
+
+    function reciprocal() {
+        const value = Number(current);
+
+        if (value === 0) {
+            current = "Cannot divide by zero";
+            waitingForNumber = true;
+            updateDisplay();
+            return;
+        }
+
+        const result = 1 / value;
+
+        addHistory(
+            `1 ÷ ${formatNumber(value)}`,
+            result
+        );
+
+        current = String(result);
+        waitingForNumber = true;
+
+        updateDisplay();
+    }
+
+    function square() {
+        const value = Number(current);
+        const result = value * value;
+
+        addHistory(
+            `${formatNumber(value)}²`,
+            result
+        );
+
+        current = String(result);
+        waitingForNumber = true;
+
+        updateDisplay();
+    }
+
+    function squareRoot() {
+        const value = Number(current);
+
+        if (value < 0) {
+            current = "Invalid";
+            waitingForNumber = true;
+            updateDisplay();
+            return;
+        }
+
+        const result = Math.sqrt(value);
+
+        addHistory(
+            `√${formatNumber(value)}`,
+            result
+        );
+
+        current = String(result);
+        waitingForNumber = true;
+
+        updateDisplay();
+    }
+
+    // =========================
+    // MEMORY
+    // =========================
+
+    function memoryClear() {
+        memory = 0;
+    }
+
+    function memoryRecall() {
+        current = String(memory);
+        waitingForNumber = true;
+        updateDisplay();
+    }
+
+    function memoryAdd() {
+        memory += Number(current);
+    }
+
+    function memorySubtract() {
+        memory -= Number(current);
+    }
+
+    function memoryStore() {
+        memory = Number(current);
+    }
+
+    // =========================
+    // HISTORY
+    // =========================
+
+    function addHistory(expression, result) {
+
+        if (
+            historyList.children.length === 1 &&
+            historyList.firstElementChild.classList.contains("history-empty")
+        ) {
+            historyList.innerHTML = "";
+        }
+
+        const item = document.createElement("div");
+        item.className = "history-item";
+
+        item.innerHTML = `
+            <div class="history-expression">
+                ${escapeHtml(expression)} =
+            </div>
+
+            <div class="history-result">
+                ${escapeHtml(formatNumber(result))}
+            </div>
+        `;
+
+        // Click history result to reuse it
+        item.addEventListener("click", function () {
+            current = String(result);
+            waitingForNumber = true;
+            updateDisplay();
+        });
+
+        historyList.prepend(item);
+    }
+
+    function clearHistory() {
+        historyList.innerHTML = `
+            <div class="history-empty">
+                There's no history yet.
+            </div>
+        `;
+    }
+
+    function formatNumber(value) {
+        const numberValue = Number(value);
+
+        if (!Number.isFinite(numberValue)) {
+            return String(value);
+        }
+
+        return numberValue.toLocaleString("en-US", {
+            maximumFractionDigits: 12
+        });
+    }
+
+    function escapeHtml(value) {
+        const div = document.createElement("div");
+        div.textContent = value;
+        return div.innerHTML;
+    }
+
+    // =========================
+    // KEYBOARD
+    // =========================
+
+    document.addEventListener("keydown", function(event) {
+
+        if (event.key >= "0" && event.key <= "9") {
+            number(event.key);
+        }
+
+        else if (event.key === ".") {
+            decimal();
+        }
+
+        else if (event.key === "+") {
+            operator("+");
+        }
+
+        else if (event.key === "-") {
+            operator("-");
+        }
+
+        else if (event.key === "*") {
+            operator("*");
+        }
+
+        else if (event.key === "/") {
+            event.preventDefault();
+            operator("/");
+        }
+
+        else if (event.key === "%") {
+            percentage();
+        }
+
+        else if (event.key === "Enter" || event.key === "=") {
+            calculate();
+        }
+
+        else if (event.key === "Backspace") {
+            backspace();
+        }
+
+        else if (event.key === "Escape") {
+            clearAll();
+        }
+
+        updateDisplay();
+    });
+</script>
